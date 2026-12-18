@@ -31,9 +31,11 @@ import urllib.request
 
 try:
     from virtual_pc import VirtualPC, VirtualPCError
+    from office import generate_office_pack
 except ImportError:  # when run as a package / different cwd
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from virtual_pc import VirtualPC, VirtualPCError
+    from office import generate_office_pack
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONFIG = {
@@ -456,6 +458,20 @@ Draft by {self.cfg['assistant_name']} — publish korar age boss check korben.
         path=self.tool_write_file("service-"+re.sub(r"[^a-z0-9]+","-",skill.lower()).strip("-")+".md",text,ask=False)
         self.log("service-draft",skill); return path
 
+    def office_pack(self, topic, style=None, page=None, customer_kind="general"):
+        """Bangla AI Office: one topic -> full approval-ready pack.
+
+        Writes blog draft, thumbnail prompt + generated thumbnail image,
+        Facebook caption, YouTube Shorts pack, customer reply draft and
+        approval checklist into virtual_pc/Projects/office-<slug>/.
+        Local drafts only — never auto-posts/uploads/sends.
+        """
+        summary = generate_office_pack(
+            topic, self.pc.root, style=style, page=page,
+            customer_kind=customer_kind, confirm=self.confirm, log=self.log)
+        self.log("office", topic[:80])
+        return summary
+
     # -- planner ----------------------------------------------------------
     def plan(self, task):
         t = task.lower()
@@ -476,6 +492,8 @@ Draft by {self.cfg['assistant_name']} — publish korar age boss check korben.
         if any(w in t for w in ("messenger","customer","cv")): steps.append("Messenger customer reply template sajano")
         if any(w in t for w in ("gigaloy","fiverr","service","data entry")): steps.append("Freelancer service draft banano")
         if "thumbnail" in t: steps.append("Thumbnail prompt banano (BD Jamuna / USA style)")
+        if any(w in t for w in ("office", "full pack", "sob sajaw", "all pack")):
+            steps.append("Bangla AI Office pack: blog+thumbnail+Facebook+Shorts+customer draft+checklist")
         if any(w in t for w in ("schedule","reminder","time")): steps.append("Schedule/reminder sajano")
         if any(w in t for w in ("search","khujo","web")): steps.append("Web search helper diye source check plan")
         if len(steps) == 1:
@@ -510,6 +528,10 @@ Draft by {self.cfg['assistant_name']} — publish korar age boss check korben.
         if any(w in t for w in ("messenger","customer")): results.append("Messenger reply:\n"+self.messenger_reply("cv" if "cv" in t else "general"))
         if any(w in t for w in ("gigaloy","fiverr","service")): results.append(f"Service draft ready: {self.service_draft(topic or 'data entry')}")
         if "thumbnail" in t: results.append("Thumbnail prompt: "+self.thumbnail_prompt(topic or task, "usa" if "usa" in t else "bd"))
+        if any(w in t for w in ("office", "full pack", "all pack")):
+            office_topic = re.sub(r"(?i)\b(office|full pack|all pack)\b", "", topic or task).strip(" :-") or (topic or task)
+            pack = self.office_pack(office_topic, style="usa" if "usa" in t else None)
+            results.append(f"Bangla AI Office pack ready: virtual_pc/{pack['folder']} ({len(pack['files'])} files, auto-post: na)")
         if any(w in t for w in ("search","khujo")): results.append(self.tool_web_search(topic or task))
         if not results:
             results.append(self.chat(task))
@@ -616,7 +638,7 @@ def chat_loop(agent):
             print(f"Bye Boss. {agent.cfg['sign_off']}")
             break
         if line == "/tools":
-            print("Tools: virtual PC (Desktop/Documents/Downloads/Projects, queue, terminal), files, safe shell, web fetch/search, memory, schedule, blog news, youtube pack+schedule, facebook draft, messenger templates, service draft, thumbnail prompt, daily report")
+            print("Tools: Bangla AI Office (office <topic> = blog+thumbnail+Facebook+Shorts+customer+checklist pack), virtual PC (Desktop/Documents/Downloads/Projects, queue, terminal), files, safe shell, web fetch/search, memory, schedule, blog news, youtube pack+schedule, facebook draft, messenger templates, service draft, thumbnail prompt, daily report")
         elif line == "/memory":
             for item in agent.memory_list():
                 print(f"  #{item['id']} {item['text']}")
@@ -646,6 +668,12 @@ def main(argv=None):
     _mp=sub.add_parser("messenger"); _mp.add_argument("kind",nargs="?",default="general")
     _sp=sub.add_parser("schedule"); _sp.add_argument("action",choices=["add","list","due"]); _sp.add_argument("text",nargs="*")
     sub.add_parser("report")
+    office_p = sub.add_parser("office", help="Bangla AI Office full pack")
+    office_p.add_argument("text", nargs="+")
+    office_p.add_argument("--style", choices=["bd", "usa"], default=None)
+    office_p.add_argument("--page", default=None)
+    office_p.add_argument("--customer-kind", default="general",
+                          choices=["general", "cv", "price", "order", "personal"])
     pc_p = sub.add_parser("pc", help="virtual PC workspace")
     pc_p.add_argument("action", choices=["init","tree","list","create","read",
         "search","mkdir","delete","queue-add","queue-list","queue-run",
@@ -739,6 +767,18 @@ def main(argv=None):
                 for line in agent.pc.demo(): print(line)
         except VirtualPCError as exc:
             print(exc)
+    elif args.cmd == "office":
+        try:
+            pack = agent.office_pack(" ".join(args.text), style=args.style,
+                                     page=args.page,
+                                     customer_kind=args.customer_kind)
+        except ValueError as exc:
+            print(exc); return 1
+        print(f"Bangla AI Office pack ready, Boss: virtual_pc/{pack['folder']}")
+        for name in pack["files"]:
+            print(f"  - {name}")
+        print(f"Style: {pack['style'].upper()} | Brand: {pack['brand']} | Page: {pack['page']}")
+        print("Auto-post hobe na — approval-checklist.md dekhe boss permission dile publish.")
     elif args.cmd == "report": print(agent.daily_report())
     elif args.cmd == "demo":
         print(agent.chat("Hello, tumi ki ki kaj korte paro?"))

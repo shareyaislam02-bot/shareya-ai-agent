@@ -1,2 +1,3 @@
 # Core needs NO pip packages — pure Python standard library (urllib for HTTP).
-# This file is intentionally empty of dependencies.
+# Optional, only for Bangla AI Office thumbnail image generation:
+Pillow>=9.0

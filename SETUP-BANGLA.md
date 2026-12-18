@@ -47,6 +47,13 @@ python3 agent.py messenger cv
 python3 agent.py schedule add 15:00 "Z Bangla story upload"
 python3 agent.py report
 
+# Bangla AI Office: ek command-e full pack (blog+thumbnail+Facebook+Shorts+customer+checklist)
+python3 agent.py office "Bangladesh gold price today"
+python3 agent.py office "US Social Security payment date" --style usa
+# Thumbnail image-er jonno ekbar: pip install Pillow (na thakle prompt ready thakbe)
+# Pack thakbe virtual_pc/Projects/office-<slug>/ folder-e. Auto-post hobe na,
+# approval-checklist dekhe boss permission dile publish.
+
 # Virtual PC (nijer chhoto PC workspace)
 python3 agent.py pc demo
 python3 agent.py pc create Documents/note.txt "Assalamu Alaikum Boss"

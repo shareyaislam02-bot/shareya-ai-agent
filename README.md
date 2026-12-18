@@ -1,6 +1,6 @@
 # Shareya AI Agent v2 — Miku, Assistant Manager
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Dependencies](https://img.shields.io/badge/Dependencies-none-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Dependencies](https://img.shields.io/badge/Dependencies-stdlib%20%2B%20Pillow%20(thumbnail)-brightgreen)
 
 **Boss-er nijer AI assistant system — all work systems in one place.**
 It plans a task, shows the plan, works step by step with tools, remembers
@@ -35,6 +35,7 @@ assistant-manager style.
 | Thumbnail | BD Jamuna-TV style / USA popular-channel style prompt, own logo only |
 | Daily report | Workspace + memory + reminders + schedule summary markdown |
 | Virtual PC | Sandboxed `virtual_pc/` (Desktop/Documents/Downloads/Projects): file create/read/list/search, task queue with planner steps, built-in allowlist terminal, browser-open with permission, daily work report |
+| **Bangla AI Office** | **One command `office "<topic>"` -> full pack in `virtual_pc/Projects/office-<slug>/`: blog draft, thumbnail prompt + generated 1280x720 thumbnail image, Facebook caption, YouTube Shorts script/title/description, customer reply draft, approval checklist. Permission-first, never auto-posts** |
 | Safety gate | Permission before delete/send/spend/login/post/upload; action log |
 
 
@@ -207,10 +208,13 @@ Thumbnail bananor professional prompt/design brief dey:
 - **USA news:** USA popular-channel style, red BREAKING NEWS strip, boro
   sada English headline, USA flag style nijer logo corner-e.
 - Kono channel-er logo/name/trademark copy noy, sudhu style inspiration.
+- `office` command Pillow diye asol 1280x720 thumbnail image-o baniye dey.
 
 ```bash
 python3 agent.py thumbnail "Bangladesh bank new rules"
 python3 agent.py thumbnail "USA Social Security payment date"
+python3 agent.py office "Bangladesh gold price today"   # Bangla AI Office full pack
+python3 agent.py office "US Social Security payment date" --style usa --customer-kind cv
 ```
 
 ### 12. File / shell / web system
@@ -262,6 +266,37 @@ python3 agent.py pc report
 python3 agent.py demo
 ```
 
+### 16. Bangla AI Office system (ek command-e full pack)
+
+Boss sudhu topic bolben, agent virtual PC-te sob sajiye ready rakhbe,
+boss sudhu approve korben. Ek command-e `virtual_pc/Projects/office-<slug>/`
+folder-e 8 file toiri hoy:
+
+| File | Ki thake |
+|---|---|
+| `blog-post.md` | Blog draft: title, key points, details, FAQ, labels, safe-image rule |
+| `thumbnail-prompt.txt` | BD Jamuna-TV style / USA popular-channel style prompt, own logo only |
+| `thumbnail.jpg` | Pillow diye generated 1280x720 thumbnail: scene upore (black bar nai), own brand logo text, LIVE badge, niche navy/red ba BREAKING headline strip, Bangla/English font thik |
+| `facebook-caption.md` | Page caption, hashtags, blog-link slot, big-image note |
+| `youtube-shorts.md` | 9:16 Shorts script (hook/main/ending), title options, description, hashtags, AI disclosure |
+| `customer-reply.md` | Messenger customer reply draft, Miku sign-off soho |
+| `approval-checklist.md` | Publish-er age boss approval checklist |
+| `office-summary.json` | Machine-readable summary (`auto_post: false`) |
+
+```bash
+python3 agent.py office "Bangladesh gold price today"
+python3 agent.py office "US Social Security payment date" --style usa
+python3 agent.py office "আজকের সোনার দাম বাংলাদেশে" --customer-kind cv
+python3 agent.py task "office Bangladesh weather update"
+```
+
+Style auto-detect hoy (USA topic hole USA style), `--style bd|usa` diye
+force kora jay. Pack age theke thakle overwrite permission chaibe.
+**Permission-first:** office sudhu local draft banay — nije nije post,
+upload, send, login ba spend kore na. Publish korte boss permission +
+login + platform limit check lagbe. Thumbnail image-er jonno Pillow lage
+(`pip install Pillow`); Pillow na thakle baki pack + prompt ready thakbe.
+
 ## Architecture
 
 ```
@@ -273,9 +308,9 @@ Boss (chat / one-shot task / CLI command)
         v
   Agent core (agent.py, pure stdlib)
    |-- Providers: OpenRouter | Gemini | OpenAI | Claude | Mock (offline)
-   |-- Tools: virtual PC | files | safe shell | web fetch/search | memory | schedule
-   |          blog news | youtube | facebook | messenger | service
-   |          thumbnail prompt | daily report
+   |-- Tools: Bangla AI Office (office.py) | virtual PC | files | safe shell
+   |          web fetch/search | memory | schedule | blog news | youtube
+   |          facebook | messenger | service | thumbnail | daily report
    |-- Permission gate: delete/send/spend/login/post/upload
    |-- Memory: memory.json   Schedule: schedule.json   Log: actions.log
         |
@@ -291,7 +326,7 @@ python3 agent.py start   # first time: key paste korun, done
 
 Windows: `start.bat` double-click. Bangla guide: [SETUP-BANGLA.md](SETUP-BANGLA.md). Key sudhu nijer device-er `.env`-e thake, upload hoy na.
 
-1. Python 3.9+. No `pip install` needed.
+1. Python 3.9+. Core-e `pip install` lage na; sudhu office thumbnail image-er jonno `pip install Pillow` (optional).
 2. Copy `config.example.json` to `config.json`, edit name/model if wanted.
 3. Put your API key in an environment variable (never in code):
 
@@ -321,6 +356,8 @@ python3 agent.py facebook "Juma Mubarak Bangladesh"
 python3 agent.py messenger cv
 python3 agent.py service "data entry in Excel"
 python3 agent.py thumbnail "USA Social Security payment date"
+python3 agent.py office "Bangladesh gold price today"   # Bangla AI Office full pack
+python3 agent.py office "US Social Security payment date" --style usa --customer-kind cv
 python3 agent.py search "Bangladesh weather today"
 python3 agent.py schedule add 15:00 "Z Bangla story upload"
 python3 agent.py schedule list
@@ -395,7 +432,8 @@ are not included.
 - Android app version
 - Blog/Facebook/YouTube posting helpers with boss permission + login
 - Scheduled daily report delivery
-- Thumbnail image generation integration
+- Bangla AI Office voice command (voice-e topic bollei pack)
+- Earning dashboard (blog views + AdSense + Gigaloy order ek jaygay)
 
 ## Developer
 
