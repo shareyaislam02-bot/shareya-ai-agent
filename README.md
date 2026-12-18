@@ -1,6 +1,6 @@
 ![banner](shareya-ai-agent-banner.jpg)
 
-<p align="center"><img src="shareya-ai-agent-logo.png" width="180"></p>
+<p align="center"><img src="shareya-ai-agent-logo-02-black-gold.png" width="180"></p>
 
 # Shareya AI Agent v2 — Miku, Assistant Manager
 
