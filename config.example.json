@@ -1,0 +1,16 @@
+{
+  "assistant_name": "Miku",
+  "language": "bangla-english",
+  "models": {
+    "anthropic": "claude-3-5-haiku-latest",
+    "gemini": "gemini-2.0-flash",
+    "openai": "gpt-4o-mini",
+    "openrouter": "openai/gpt-4o-mini"
+  },
+  "owner_name": "Shareya Islam",
+  "provider": "auto",
+  "require_permission": true,
+  "sign_off": "Miku Assistant Manager - Shareya Islam",
+  "workspace": "agent_workspace",
+  "virtual_pc": "virtual_pc"
+}
