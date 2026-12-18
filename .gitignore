@@ -1,0 +1,11 @@
+config.json
+memory.json
+actions.log
+agent_workspace/*
+!agent_workspace/.gitkeep
+__pycache__/
+.env
+schedule.json
+virtual_pc/*/*
+!virtual_pc/*/.gitkeep
+virtual_pc/.system/
