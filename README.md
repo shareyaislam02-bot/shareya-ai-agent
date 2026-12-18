@@ -1,3 +1,7 @@
+![banner](shareya-ai-agent-banner.jpg)
+
+<p align="center"><img src="shareya-ai-agent-logo.png" width="180"></p>
+
 # Shareya AI Agent v2 — Miku, Assistant Manager
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Dependencies](https://img.shields.io/badge/Dependencies-stdlib%20%2B%20Pillow%20(thumbnail)-brightgreen)
